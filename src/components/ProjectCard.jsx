@@ -1,139 +1,29 @@
-import React, { useRef } from "react";
-import { Icon } from "@iconify/react/dist/iconify.js";
-import gsap from "gsap";
+import Icon from './Icon';
 
-const ProjectCard = ({ project, index }) => {
-  const cardRef = useRef(null);
-  const imageRef = useRef(null);
-  const overlayRef = useRef(null);
-  const contentRef = useRef(null);
-
-  const handleMouseEnter = () => {
-    if (window.innerWidth < 768) return;
-
-    gsap.to(imageRef.current, {
-      scale: 1.1,
-      duration: 0.6,
-      ease: "power2.out",
-    });
-
-    gsap.to(overlayRef.current, {
-      opacity: 0.85,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-
-    gsap.to(contentRef.current, {
-      y: 0,
-      opacity: 1,
-      duration: 0.4,
-      ease: "power2.out",
-    });
-  };
-
-  const handleMouseLeave = () => {
-    if (window.innerWidth < 768) return;
-
-    gsap.to(imageRef.current, {
-      scale: 1,
-      duration: 0.6,
-      ease: "power2.out",
-    });
-
-    gsap.to(overlayRef.current, {
-      opacity: 0.5,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-
-    gsap.to(contentRef.current, {
-      y: 10,
-      opacity: 1,
-      duration: 0.4,
-      ease: "power2.out",
-    });
-  };
-
+export default function ProjectCard({ project, index }) {
+  const { name, description, href, image, bgImage, techstack } = project;
+  const Tag = href ? 'a' : 'div';
+  const pill = 'px-2 py-1 text-xs tracking-wider rounded-full md:px-3';
   return (
-    <div
-      ref={cardRef}
-      className="overflow-hidden relative project-card h-[420px] bg-black rounded-2xl cursor-pointer group md:h-[480px]"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
-      {/* Background Image */}
-      <div className="overflow-hidden absolute inset-0">
-        <img
-          ref={imageRef}
-          src={project.bgImage}
-          alt={`${project.name}-background`}
-          className="object-cover w-full h-full"
-        />
-      </div>
-
-      {/* Dark Overlay with Gradient */}
-      <div
-        ref={overlayRef}
-        className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent opacity-50"
-      />
-
-      {/* Project Preview Image */}
+    <Tag {...(href && { href, target: '_blank', rel: 'noopener noreferrer' })} className="group relative block overflow-hidden h-[420px] bg-black rounded-2xl md:h-[480px] text-white">
+      <img src={bgImage} alt="" width="900" height="900" loading="lazy" decoding="async" className="absolute inset-0 object-cover w-full h-full transition-transform duration-600 ease-out md:group-hover:scale-110" />
+      <div className="absolute inset-0 transition-opacity duration-300 opacity-50 bg-linear-to-t from-black via-black/60 to-transparent md:group-hover:opacity-85" />
       <div className="absolute inset-0 flex items-center justify-center p-6 pt-8 pb-32">
-        <img
-          src={project.image}
-          alt={project.name}
-          className="object-contain max-w-[85%] max-h-[55%] rounded-lg shadow-2xl drop-shadow-2xl"
-        />
+        <img src={image} alt={`${name} screenshot`} width="1352" height="682" loading="lazy" decoding="async" className="object-contain w-auto h-auto max-w-[85%] max-h-[55%] rounded-lg shadow-2xl" />
       </div>
-
-      {/* Content Overlay - Always visible with gradient background */}
-      <div
-        ref={contentRef}
-        className="absolute bottom-0 left-0 right-0 p-5 pt-12 text-white bg-gradient-to-t from-black/95 via-black/80 to-transparent md:p-6"
-      >
-        {/* Project Number */}
-        <span className="text-gold text-xs font-light tracking-widest">
-          0{index + 1}
-        </span>
-
-        {/* Project Title */}
+      <div className="absolute inset-x-0 bottom-0 p-5 pt-12 uppercase bg-linear-to-t from-black/95 via-black/80 to-transparent md:p-6">
+        <span className="text-xs font-light tracking-widest text-gold">0{index + 1}</span>
         <div className="flex items-start justify-between gap-3 mt-1">
-          <h3 className="text-xl font-light leading-tight uppercase md:text-2xl lg:text-3xl">
-            {project.name}
-          </h3>
-          <Icon
-            icon="lucide:arrow-up-right"
-            className="flex-shrink-0 text-gold transition-transform duration-300 size-5 group-hover:rotate-45 md:size-6"
-          />
+          <h2 className="text-xl font-light leading-tight md:text-2xl lg:text-3xl">{name}</h2>
+          {href && <Icon name="upRight" className="shrink-0 size-5 text-gold transition-transform duration-300 group-hover:rotate-45 md:size-6" />}
         </div>
-
-        {/* Description */}
-        <p className="mt-2 text-white/70 text-xs font-light line-clamp-2 md:text-sm">
-          {project.description}
-        </p>
-
-        {/* Tech Stack */}
+        <p className="mt-2 text-xs font-light normal-case text-white/70 line-clamp-2 md:text-sm">{description}</p>
         <div className="flex flex-wrap gap-1.5 mt-3">
-          {project.techstack.slice(0, 3).map((tech) => (
-            <span
-              key={tech.id}
-              className="px-2 py-0.5 py-1 text-[10px] tracking-wider text-white/90 text-xs bg-white/10 rounded-full uppercase md:px-3"
-            >
-              {tech.name}
-            </span>
-          ))}
-          {project.techstack.length > 3 && (
-            <span className="px-2 py-0.5 py-1 text-[10px] tracking-wider text-gold text-xs bg-gold/10 rounded-full uppercase md:px-3">
-              +{project.techstack.length - 3}
-            </span>
-          )}
+          {techstack.slice(0, 3).map((t) => <span key={t.id} className={`${pill} text-white/90 bg-white/10`}>{t.name}</span>)}
+          {techstack.length > 3 && <span className={`${pill} text-gold bg-gold/10`}>+{techstack.length - 3}</span>}
         </div>
       </div>
-
-      {/* Hover Border Effect */}
-      <div className="absolute inset-0 border-2 border-transparent rounded-2xl transition-colors duration-300 pointer-events-none group-hover:border-gold/60" />
-    </div>
+      <div className="absolute inset-0 transition-colors duration-300 border-2 border-transparent pointer-events-none rounded-2xl group-hover:border-gold/60" />
+    </Tag>
   );
-};
-
-export default ProjectCard;
+}

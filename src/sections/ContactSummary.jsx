@@ -1,92 +1,25 @@
-import React, { useRef } from "react";
-import Marquee from "../components/Marquee";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { Link } from "react-router-dom";
-import { Icon } from "@iconify/react/dist/iconify.js";
+import { useRef } from 'react';
+import { gsap, useGSAP } from '../motion';
+import Cta from '../components/Cta';
+import Marquee from '../components/Marquee';
 
-const ContactSummary = () => {
-  const containerRef = useRef(null);
-  const ctaRef = useRef(null);
-  const items = [
-    "Innovation",
-    "Precision",
-    "Trust",
-    "Collaboration",
-    "Excellence",
-  ];
+const values = ['Innovation', 'Precision', 'Trust', 'Collaboration', 'Excellence'];
+const invite = Array(5).fill('contact me');
 
-  const items2 = [
-    "contact me",
-    "contact me",
-    "contact me",
-    "contact me",
-    "contact me",
-
-  ];
-
+export default function ContactSummary() {
+  const ref = useRef(null);
   useGSAP(() => {
-    gsap.to(containerRef.current, {
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "center center",
-        end: "+=800 center",
-        scrub: 0.5,
-        pin: true,
-        pinSpacing: true,
-      }
-    });
-
-    gsap.from(ctaRef.current, {
-      y: 50,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: ctaRef.current,
-        start: "top 85%",
-      }
-    });
-  }, []);
+    gsap.to(ref.current, { scrollTrigger: { trigger: ref.current, start: 'center center', end: '+=800 center', scrub: 0.5, pin: true } });
+    gsap.from('.cta', { y: 50, opacity: 0, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: '.cta', start: 'top 85%' } });
+  }, { scope: ref });
   return (
-    <section
-      ref={containerRef}
-      className="flex flex-col items-center justify-between gap-12 mt-16 min-h-screen"
-    >
-      <Marquee items={items} />
-
-      <div className="overflow-hidden font-light text-center contact-text-responsive">
-        <p>
-          "Let's build a<br />
-          <span className="font-normal">memorable</span> &{" "}
-          <span className="italic">inspiring</span> <br />
-          web application <span className="text-gold">together</span>"
-        </p>
-      </div>
-
-      {/* CTA Button */}
-      <div ref={ctaRef}>
-        <Link 
-          to="/contact" 
-          className="flex items-center gap-4 px-10 py-5 text-white tracking-widest font-light text-lg bg-black transition-all duration-300 group uppercase hover:bg-gold hover:text-black"
-        >
-          Start a Conversation
-          <Icon
-            icon="lucide:message-circle"
-            className="transition-transform duration-300 size-5 group-hover:scale-110"
-          />
-        </Link>
-      </div>
-
-      <Marquee
-        items={items2}
-        reverse={true}
-        className="text-black bg-transparent border-y-2"
-        iconClassName="stroke-gold stroke-2 text-primary"
-        icon="material-symbols-light:square"
-      />
+    <section ref={ref} className="flex flex-col items-center justify-between min-h-screen gap-12 mt-16">
+      <Marquee items={values} />
+      <p className="overflow-hidden font-light text-center contact-text-responsive">
+        "Let's build a<br /><span className="font-normal">memorable</span> & <i>inspiring</i><br />web application <span className="text-gold">together</span>"
+      </p>
+      <div className="cta"><Cta to="/contact" icon="message" move="group-hover:scale-110">Start a Conversation</Cta></div>
+      <Marquee items={invite} reverse icon="square" className="text-black border-black border-y-2" iconClassName="stroke-gold stroke-2 text-primary" />
     </section>
   );
-};
-
-export default ContactSummary;
+}

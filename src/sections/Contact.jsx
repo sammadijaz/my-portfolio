@@ -1,93 +1,31 @@
-import { useGSAP } from "@gsap/react";
-import AnimatedHeaderSection from "../components/AnimatedHeaderSection";
-import Marquee from "../components/Marquee";
-import { socials } from "../constants";
-import gsap from "gsap/all";
-import { Link } from "react-router-dom";
-import { Icon } from "@iconify/react/dist/iconify.js";
-const Contact = () => {
-  const text = `Got a question or any project idea? I'd love to hear about it and discuss further!`;
-  const items = [
-    "You Just Imagine, I'll Code",
-    "You Just Imagine, I'll Code",
-    "You Just Imagine, I'll Code",
-  ];
+import { useRef } from 'react';
+import { gsap, useGSAP } from '../motion';
+import SectionHeader from '../components/SectionHeader';
+import Cta from '../components/Cta';
+import Marquee from '../components/Marquee';
+import { socials } from '../data';
 
+const closing = Array(3).fill("You Just Imagine, I'll Code");
+const value = 'text-xl md:text-2xl lg:text-3xl transition-colors duration-200 hover:text-gold';
+const Row = ({ label, children }) => <div className="contact-row"><h3 className="pb-2 mb-2 border-b border-white/30">{label}</h3>{children}</div>;
+
+export default function Contact() {
+  const ref = useRef(null);
   useGSAP(() => {
-    gsap.from(".social-link", {
-      y: 100,
-      opacity: 0,
-      delay: 0.5,
-      duration: 1,
-      stagger: 0.3,
-      ease: "back.out",
-      scrollTrigger: {
-        trigger: ".social-link",
-      },
-    })
-  }, []);
+    gsap.from('.contact-row', { y: 100, opacity: 0, delay: 0.5, duration: 1, stagger: 0.3, ease: 'back.out', scrollTrigger: '.contact-row' });
+  }, { scope: ref });
   return (
-    <section
-      id="contact"
-      className="flex flex-col justify-between min-h-screen bg-black"
-    >
-      <div>
-        <AnimatedHeaderSection
-          subTitle={"You Dream it, I code it"}
-          title={"Contact"}
-          text={text}
-          textColor={"text-white"}
-          withScrollTriger={true}
-        />
-        <div className="flex px-10 mb-10 font-light text-white text-[26px] leading-none uppercase lg:text-[32px]">
-          <div className="flex flex-col gap-10 w-full">
-            <div className="social-link">
-              <h2>E-Mail</h2>
-              <div className="my-2 w-full h-px bg-white/30" />
-              <p className="text-xl tracking-wider lowercase md:text-2xl lg:text-3xl">iamsammadijaz@gmail.com</p>
-            </div>
-            <div className="social-link">
-              <h2>Phone</h2>
-              <div className="my-2 w-full h-px bg-white/30" />
-              <p className="py-1.5 text-xl lowercase md:text-2xl lg:text-3xl">
-                +92-300-2612-932
-              </p>
-            </div>
-            <div className="social-link">
-              <h2>Social Media</h2>
-              <div className="my-2 w-full h-px bg-white/30" />
-              <div className="flex flex-wrap gap-2">
-                {socials.map((social, index) => (
-                  <a key={index} href={social.href} target="_blank" rel="noopener noreferrer" className="text-md leading-loose tracking-widest transition-colors duration-200 uppercase hover:text-white/80 md:text-2xl lg:text-3xl">
-                    {"{ "}
-                    {social.name}
-                    {" }"}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Send a Message CTA */}
-            <div className="mt-8 social-link">
-              <h2>Send a Message</h2>
-              <div className="my-2 w-full h-px bg-white/30" />
-              <Link 
-                to="/contact" 
-                className="inline-flex items-center gap-4 px-10 py-5 mt-4 text-black tracking-widest font-light text-lg bg-white transition-all duration-300 group uppercase hover:bg-gold"
-              >
-                Open Contact Form
-                <Icon
-                  icon="lucide:mail"
-                  className="transition-transform duration-300 size-5 group-hover:scale-110"
-                />
-              </Link>
-            </div>
-          </div>
-        </div>
+    <section ref={ref} id="contact" className="flex flex-col justify-between min-h-screen bg-black">
+      <SectionHeader eyebrow="You Dream it, I code it" title="Contact" color="text-white" text="Got a question or any project idea? I'd love to hear about it and discuss further!" />
+      <div className="flex flex-col gap-10 px-10 mb-10 font-light text-white text-[26px] leading-none uppercase lg:text-[32px]">
+        <Row label="E-Mail"><a href="mailto:iamsammadijaz@gmail.com" className={`${value} tracking-wider lowercase`}>iamsammadijaz@gmail.com</a></Row>
+        <Row label="Phone"><a href="tel:+923002612932" className={value}>+92-300-2612-932</a></Row>
+        <Row label="Social Media">
+          <div className="flex flex-wrap gap-x-4">{socials.map((s) => <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className={`${value} leading-loose tracking-widest`}>{`{ ${s.name} }`}</a>)}</div>
+        </Row>
+        <Row label="Send a Message"><div className="mt-6"><Cta to="/contact" icon="mail" dark move="group-hover:scale-110">Open Contact Form</Cta></div></Row>
       </div>
-      <Marquee items={items} className="text-white bg-transparent"/>
+      <Marquee items={closing} className="text-white" />
     </section>
   );
-};
-
-export default Contact;
+}

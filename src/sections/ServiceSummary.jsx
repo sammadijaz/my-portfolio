@@ -1,71 +1,22 @@
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/all";
-gsap.registerPlugin(ScrollTrigger)
+import { useRef } from 'react';
+import { gsap, useGSAP } from '../motion';
 
-const ServiceSummary = () => {
+const Dash = () => <span className="w-10 h-1 md:w-32 bg-gold" />;
 
+export default function ServiceSummary() {
+  const ref = useRef(null);
   useGSAP(() => {
-    gsap.to("#title-service-1", {
-      xPercent: 20,
-      scrollTrigger: {
-        target: "#title-service-1",
-        scrub: true,
-      },
+    gsap.utils.toArray(ref.current.children).forEach((row, i) => {
+      // The rows drift over the length of the whole page, so they stay readable here.
+      gsap.to(row, { xPercent: [20, -30, 100, -100][i], scrollTrigger: { start: 0, end: 'max', scrub: true } });
     });
-    gsap.to("#title-service-2", {
-      xPercent: -30,
-      scrollTrigger: {
-        target: "#title-service-2",
-        scrub: true,
-      },
-    });gsap.to("#title-service-3", {
-      xPercent: 100,
-      scrollTrigger: {
-        target: "#title-service-3",
-        scrub: true,
-      },
-    });gsap.to("#title-service-4", {
-      xPercent: -100,
-      scrollTrigger: {
-        target: "#title-service-4",
-        scrub: true,
-      },
-    });
-  })
+  }, []);
   return (
-    <section
-    className="mt-20 overflow-hidden font-light leading-snug text-center mb-42 contact-text-responsive"
-    >
-      <div id="title-service-1">
-        <p>Architecture</p>
-      </div>
-      <div
-      id="title-service-2"
-      className="flex items-center justify-center gap-3 translate-x-16"
-      >
-        <p className="font-normal">Development</p>
-        <div className="w-10 h-1 md:w-32 bg-gold"></div>
-        <p>Deployment</p>
-      </div>
-      <div
-      id="title-service-3"
-      className="flex items-center justify-center gap-3 -translate-x-48"
-      >
-        <p>APIs</p>
-        <div className="w-10 h-1 md:w-32 bg-gold"></div>
-        <p className="italic">FrontEnds</p>
-        <div className="w-10 h-1 md:w-32 bg-gold"></div>
-        <p>Scalability</p>        
-      </div>
-      <div 
-      id="title-service-4"
-      className="translate-x-48"
-      >
-        <p>Databases</p>
-      </div>
+    <section ref={ref} className="mt-20 overflow-hidden font-light leading-snug text-center mb-42 contact-text-responsive">
+      <p>Architecture</p>
+      <p className="flex items-center justify-center gap-3 translate-x-16"><span className="font-normal">Development</span><Dash />Deployment</p>
+      <p className="flex items-center justify-center gap-3 -translate-x-48">APIs<Dash /><i>FrontEnds</i><Dash />Scalability</p>
+      <p className="translate-x-48">Databases</p>
     </section>
   );
 }
-
-export default ServiceSummary;
