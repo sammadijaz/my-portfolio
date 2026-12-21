@@ -1,211 +1,49 @@
-import React, { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/all";
-import { Icon } from "@iconify/react/dist/iconify.js";
-import { Link } from "react-router-dom";
-import { projects } from "../constants";
-import ProjectCard from "../components/ProjectCard";
-import Marquee from "../components/Marquee";
+import { useRef } from 'react';
+import { gsap, useGSAP } from '../motion';
+import BackHome from '../components/BackHome';
+import Cta from '../components/Cta';
+import Marquee from '../components/Marquee';
+import ProjectCard from '../components/ProjectCard';
+import { projects } from '../data';
 
-gsap.registerPlugin(ScrollTrigger);
+const stats = [[`${projects.length}+`, 'Projects'], ['15+', 'Technologies'], ['100%', 'Satisfaction']];
 
-const ProjectsPage = () => {
-  const headerRef = useRef(null);
-  const subHeaderRef = useRef(null);
-  const backLinkRef = useRef(null);
-  const gridRef = useRef(null);
-  const projectRefs = useRef([]);
-  const statsRef = useRef(null);
-
-  const marqueeItems = [
-    "View My Work",
-    "View My Work",
-    "View My Work",
-    "View My Work",
-  ];
-
+export default function ProjectsPage() {
+  const ref = useRef(null);
   useGSAP(() => {
-    const tl = gsap.timeline();
-
-    // Animate header
-    tl.from(headerRef.current, {
-      y: "50vh",
-      duration: 1,
-      ease: "circ.out",
-    });
-
-    // Animate subheader
-    tl.from(
-      subHeaderRef.current,
-      {
-        opacity: 0,
-        y: 50,
-        duration: 0.8,
-        ease: "power2.out",
-      },
-      "<+0.3"
-    );
-
-    // Animate back link
-    tl.from(
-      backLinkRef.current,
-      {
-        x: -50,
-        opacity: 0,
-        duration: 0.6,
-        ease: "power2.out",
-      },
-      "<"
-    );
-
-    // Animate stats
-    if (statsRef.current?.children) {
-      tl.from(
-        statsRef.current.children,
-        {
-          y: 30,
-          opacity: 0,
-          duration: 0.5,
-          stagger: 0.1,
-          ease: "power2.out",
-        },
-        "<+0.2"
-      );
-    }
-
-    // Animate project cards with scroll trigger
-    projectRefs.current.forEach((card, index) => {
-      if (!card) return;
-
-      gsap.from(card, {
-        y: 100,
-        opacity: 0,
-        duration: 0.8,
-        delay: index * 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: card,
-          start: "top 85%",
-        },
-      });
-    });
-  }, []);
-
+    gsap.timeline()
+      .from('.head', { y: '50vh', duration: 1, ease: 'circ.out' })
+      .from('.back', { x: -50, opacity: 0, duration: 0.6, ease: 'power2.out' }, '<+0.3')
+      .from('.stat', { y: 30, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out' }, '<+0.2');
+    gsap.utils.toArray('.card').forEach((card, i) => gsap.from(card, { y: 100, opacity: 0, duration: 0.8, delay: (i % 3) * 0.1, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 85%' } }));
+  }, { scope: ref });
   return (
-    <section className="min-h-screen bg-primary">
-      {/* Back Navigation */}
-      <div ref={backLinkRef} className="z-40 fixed top-6 left-6">
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-black/60 transition-colors duration-300 hover:text-black group"
-        >
-          <Icon
-            icon="lucide:arrow-left"
-            className="transition-transform duration-300 size-6 group-hover:-translate-x-1"
-          />
-          <span className="text-sm tracking-widest font-light uppercase">
-            Back Home
-          </span>
-        </Link>
+    <main ref={ref} className="relative min-h-screen overflow-hidden">
+      <BackHome className="text-black/60 hover:text-black" />
+      <div className="head pt-24 pb-8">
+        <p className="px-10 mb-8 text-sm font-light tracking-[0.5rem] text-black/60 uppercase">Featured Work</p>
+        <h1 className="px-10 uppercase banner-text-responsive leading-none">All Projects</h1>
+        <p className="px-10 py-12 mt-8 text-xl font-light uppercase border-t-2 border-black/20 text-end text-black/80 md:text-2xl lg:text-3xl">
+          A collection of projects that showcase my skills in<br />full-stack development, design, and problem-solving.
+        </p>
       </div>
-
-      {/* Header Section */}
-      <div ref={headerRef} className="pt-24 pb-8">
-        <div className="px-10">
-          <p className="mb-8 text-sm font-light tracking-[0.5rem] text-black/60 uppercase">
-            Featured Work
-          </p>
-          <h1 className="text-black text-[45px] leading-none uppercase sm:text-7xl md:text-8xl lg:text-9xl">
-            All Projects
-          </h1>
-        </div>
-
-        {/* Divider with text */}
-        <div className="relative px-10 mt-8">
-          <div className="absolute inset-x-0 border-t-2 border-black/20" />
-          <div ref={subHeaderRef} className="py-12">
-            <p className="font-light text-xl text-black/80 text-end uppercase md:text-2xl lg:text-3xl">
-              A collection of projects that showcase my skills in
-              <br />
-              full-stack development, design, and problem-solving.
-            </p>
+      <dl className="flex flex-wrap justify-center gap-8 px-10 py-8 text-center border-y border-black/10 md:gap-16">
+        {stats.map(([number, label]) => (
+          <div key={label} className="stat flex flex-col-reverse">
+            <dt className="mt-2 text-sm tracking-widest uppercase text-black/60">{label}</dt>
+            <dd className="text-4xl font-light md:text-5xl">{number}</dd>
           </div>
-        </div>
+        ))}
+      </dl>
+      <div className="grid grid-cols-1 gap-8 px-6 py-16 md:px-10 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((p, i) => <div key={p.id} className="card"><ProjectCard project={p} index={i} /></div>)}
       </div>
-
-      {/* Stats Section */}
-      <div
-        ref={statsRef}
-        className="flex flex-wrap justify-center gap-8 px-10 py-8 border-y border-black/10 md:gap-16"
-      >
-        <div className="text-center">
-          <p className="text-4xl font-light text-black md:text-5xl">
-            {projects.length}+
-          </p>
-          <p className="mt-2 text-sm tracking-widest text-black/50 uppercase">
-            Projects
-          </p>
-        </div>
-        <div className="text-center">
-          <p className="text-4xl font-light text-black md:text-5xl">15+</p>
-          <p className="mt-2 text-sm tracking-widest text-black/50 uppercase">
-            Technologies
-          </p>
-        </div>
-        <div className="text-center">
-          <p className="text-4xl font-light text-black md:text-5xl">100%</p>
-          <p className="mt-2 text-sm tracking-widest text-black/50 uppercase">
-            Satisfaction
-          </p>
-        </div>
+      <div className="px-10 py-20 text-center text-white bg-black">
+        <h2 className="mb-8 text-3xl font-light uppercase md:text-5xl lg:text-6xl">Have a project in mind?</h2>
+        <p className="max-w-4xl mx-auto mb-12 text-lg font-light text-white/60 md:text-xl">I'm always open to discussing new projects, creative ideas, or opportunities to be part of your visions.</p>
+        <Cta to="/contact" icon="right" dark>Get In Touch</Cta>
       </div>
-
-      {/* Projects Grid */}
-      <div ref={gridRef} className="px-6 py-16 md:px-10">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, index) => (
-            <div
-              key={project.id}
-              ref={(el) => (projectRefs.current[index] = el)}
-            >
-              <ProjectCard project={project} index={index} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* CTA Section */}
-      <div className="px-10 py-20 text-white bg-black">
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className="mb-8 text-3xl font-light uppercase md:text-5xl lg:text-6xl">
-            Have a project in mind?
-          </h2>
-          <p className="mb-12 text-lg text-white/60 font-light md:text-xl">
-            I'm always open to discussing new projects, creative ideas, or
-            opportunities to be part of your visions.
-          </p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-4 px-12 py-5 text-black tracking-widest font-light text-lg bg-white transition-colors duration-300 uppercase hover:bg-gold group"
-          >
-            Get In Touch
-            <Icon
-              icon="lucide:arrow-right"
-              className="transition-transform duration-300 size-5 group-hover:translate-x-2"
-            />
-          </Link>
-        </div>
-      </div>
-
-      {/* Marquee */}
-      <Marquee
-        items={marqueeItems}
-        className="text-black bg-primary border-t border-black/20"
-        iconClassName="text-gold"
-      />
-    </section>
+      <Marquee items={Array(4).fill('View My Work')} className="text-black border-t border-black/20" iconClassName="text-gold" />
+    </main>
   );
-};
-
-export default ProjectsPage;
+}
